@@ -10,12 +10,13 @@ import {
   Target,
   Trophy,
 } from 'lucide-react';
-import type { DepartmentId, PrepDataset, ProgressState } from '../types/prep';
+import type { DepartmentId, PrepDataset, ProgressState, TrackId } from '../types/prep';
 import type { StreakStats } from '../hooks/useProgress';
 import { getLocalDateKey } from '../hooks/useProgress';
 import { Heatmap } from './Heatmap';
 import { StudyTimer } from './StudyTimer';
 import { SectionEyebrow } from './ProvenanceBadge';
+import { TRACK_DEFS } from './TracksTab';
 
 interface OverviewTabProps {
   dataset: PrepDataset;
@@ -23,7 +24,7 @@ interface OverviewTabProps {
   streakStats: StreakStats;
   patchCount: number;
   dueFlashcardsCount: number;
-  onNavigate: (tab: DepartmentId, opts?: { dateKey?: string }) => void;
+  onNavigate: (tab: DepartmentId, opts?: { dateKey?: string; track?: TrackId }) => void;
   onLogMinutes: (minutes: number) => void;
   onToggleSlot: (slotId: string) => void;
   onModeChange: (mode: 'weekday' | 'weekend') => void;
@@ -199,6 +200,39 @@ export function OverviewTab({
               Patch list: {patchCount} · Due cards: {dueFlashcardsCount}
             </p>
           </div>
+        </div>
+      </section>
+
+      {/* Quick-Jump Subject Tracks (SQL, Python, System Design, Cloud, Patterns, etc.) */}
+      <section className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <SectionEyebrow light="Study by" strong="Language & Track" />
+          <span className="text-xs text-[#6E6E73]">
+            Click any subject to see its patterns, questions, drills & resources together.
+          </span>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {TRACK_DEFS.map((t) => {
+            const Icon = t.icon;
+            return (
+              <button
+                key={t.id}
+                onClick={() => onNavigate('tracks', { track: t.id })}
+                className="group flex items-start gap-3.5 rounded-2xl bg-[#F2F2F7] p-5 text-left transition duration-200 hover:-translate-y-0.5 hover:bg-[#FBFAFC] hover:shadow-md"
+              >
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${t.accentBg} ${t.accentText}`}>
+                  <Icon className="h-5 w-5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-[#1C1C1E]">{t.title}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[#8E8E93] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#007AFF]" />
+                  </div>
+                  <p className="mt-1 text-xs leading-snug text-[#6E6E73]">{t.tagline}</p>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 

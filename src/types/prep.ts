@@ -4,11 +4,23 @@ export type QuestionStatus = 'not-started' | 'practicing' | 'mastered' | 'review
 
 export type DepartmentId =
   | 'overview'
+  | 'tracks'
   | 'plan'
   | 'questions'
   | 'genai'
   | 'resources'
   | 'tracker';
+
+export type TrackId =
+  | 'sql'
+  | 'python'
+  | 'system-design'
+  | 'cloud'
+  | 'spark'
+  | 'streaming'
+  | 'patterns'
+  | 'genai'
+  | 'behavioral';
 
 export interface ResourceLink {
   id: string;

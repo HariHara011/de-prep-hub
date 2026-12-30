@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   BookOpen,
   Calendar,
+  Compass,
   LayoutDashboard,
   Layers,
   NotebookPen,
@@ -10,8 +11,9 @@ import {
 } from 'lucide-react';
 import { prepDataset } from './data/dataset';
 import { useProgress } from './hooks/useProgress';
-import type { DepartmentId, PrepCheckpoint } from './types/prep';
+import type { DepartmentId, PrepCheckpoint, TrackId } from './types/prep';
 import { OverviewTab } from './components/OverviewTab';
+import { TracksTab } from './components/TracksTab';
 import { PrepPlanTab } from './components/PrepPlanTab';
 import { QuestionBankTab } from './components/QuestionBankTab';
 import { GenAITab } from './components/GenAITab';
@@ -20,6 +22,7 @@ import { TrackerTab } from './components/TrackerTab';
 
 const NAV_ITEMS: { id: DepartmentId; shortLabel: string; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'overview', shortLabel: 'Today', label: 'Overview & Today', icon: LayoutDashboard },
+  { id: 'tracks', shortLabel: 'Tracks', label: 'Study Tracks (By Subject)', icon: Compass },
   { id: 'plan', shortLabel: '6-Week', label: '6-Week Prep Plan', icon: Calendar },
   { id: 'questions', shortLabel: 'Questions', label: 'Question Bank (Ranked)', icon: Layers },
   { id: 'genai', shortLabel: 'GenAI', label: 'GenAI / LLM / Agents', icon: Sparkles },
@@ -29,6 +32,7 @@ const NAV_ITEMS: { id: DepartmentId; shortLabel: string; label: string; icon: ty
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<DepartmentId>('overview');
+  const [selectedTrack, setSelectedTrack] = useState<TrackId>('sql');
   const [trackerDateKey, setTrackerDateKey] = useState<string | undefined>(undefined);
 
   const allCheckpoints = useMemo<PrepCheckpoint[]>(
@@ -38,8 +42,9 @@ export default function App() {
 
   const progress = useProgress(allCheckpoints);
 
-  const handleNavigate = (tab: DepartmentId, opts?: { dateKey?: string }) => {
+  const handleNavigate = (tab: DepartmentId, opts?: { dateKey?: string; track?: TrackId }) => {
     if (opts?.dateKey) setTrackerDateKey(opts.dateKey);
+    if (opts?.track) setSelectedTrack(opts.track);
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -81,7 +86,7 @@ export default function App() {
             </div>
           </div>
 
-          {/* Editorial Hero Title (Full on Overview, Compact on Sub-tabs) */}
+          {/* Editorial Hero Title */}
           {activeTab === 'overview' ? (
             <div className="pb-12 pt-10 sm:pb-16 sm:pt-14">
               <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#E5E5EB] bg-white px-3.5 py-1.5 text-xs font-medium text-[#48484A] shadow-xs">
@@ -98,34 +103,27 @@ export default function App() {
               </h1>
 
               <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#48484A] sm:text-[17px]">
-                {prepDataset.meta.subtitle}
+                Pick a track (SQL, Python, System Design, Cloud, Spark, Streaming, Pattern Questions, GenAI) to study its patterns, questions, drills, and resources together in one place.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <button
-                  onClick={() => handleNavigate('plan')}
+                  onClick={() => handleNavigate('tracks', { track: 'sql' })}
                   className="blue-btn-shadow inline-flex h-13 items-center gap-3 rounded-full pl-6 pr-1.5 text-sm font-medium transition"
                 >
-                  <span>Start 6-Week Plan</span>
+                  <span>Explore Study Tracks</span>
                   <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#007AFF]">
                     <ArrowUpRight className="h-4 w-4" />
                   </span>
                 </button>
                 <button
-                  onClick={() => handleNavigate('questions')}
+                  onClick={() => handleNavigate('plan')}
                   className="white-btn-shadow inline-flex h-13 items-center gap-3 rounded-full pl-6 pr-1.5 text-sm font-medium transition"
                 >
-                  <span>Browse Question Bank</span>
+                  <span>Open 6-Week Plan</span>
                   <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1C1C1E] text-white">
                     <ArrowUpRight className="h-4 w-4" />
                   </span>
-                </button>
-                <button
-                  onClick={() => handleNavigate('genai')}
-                  className="inline-flex h-13 items-center gap-2 rounded-full border border-[#E5E5EB] bg-[#F2F2F7] px-5 text-sm font-medium text-[#1C1C1E] transition hover:bg-[#E5E5EA]"
-                >
-                  <Sparkles className="h-4 w-4 text-[#007AFF]" />
-                  <span>{prepDataset.genAI.questions.length} GenAI Questions</span>
                 </button>
               </div>
             </div>
@@ -155,6 +153,19 @@ export default function App() {
             onLogMinutes={(m) => progress.logStudyMinutes(m)}
             onToggleSlot={(slotId) => progress.toggleSlotDone(slotId)}
             onModeChange={(mode) => progress.updateStreakConfig({ mode })}
+          />
+        )}
+
+        {activeTab === 'tracks' && (
+          <TracksTab
+            dataset={prepDataset}
+            state={progress.state}
+            selectedTrack={selectedTrack}
+            onSelectTrack={setSelectedTrack}
+            onToggleCompleted={progress.toggleCompleted}
+            onSetQuestionStatus={progress.setQuestionStatus}
+            onSetNote={progress.setItemNote}
+            onToggleBookmark={progress.toggleBookmark}
           />
         )}
 
