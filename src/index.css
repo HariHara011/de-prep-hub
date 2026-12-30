@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-canvas: #0b1016;
+  --bg-surface: #121922;
+  --bg-elevated: #18212d;
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --accent-teal: #2dd4bf;
+  --accent-indigo: #818cf8;
+  --accent-amber: #fbbf24;
+  --accent-emerald: #34d399;
+  --accent-rose: #fb7185;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: #e2e8f0;
+  font-family: var(--font-sans);
+}
+
+/* Custom slim scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0b1016;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #283548;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #384a64;
+}
+
+/* Hero subtle mesh gradient matching the dark developer aesthetic */
+.hero-mesh {
+  background:
+    radial-gradient(ellipse 65% 80% at 15% 0%, rgba(45, 212, 191, 0.16), transparent 60%),
+    radial-gradient(ellipse 60% 80% at 85% 0%, rgba(129, 140, 248, 0.18), transparent 60%),
+    linear-gradient(180deg, #161f2c 0%, #0f151e 100%);
+}
