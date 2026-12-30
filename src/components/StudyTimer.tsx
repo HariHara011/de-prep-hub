@@ -71,36 +71,36 @@ export function StudyTimer({
   return (
     <div className="grid gap-4 lg:grid-cols-12">
       {/* Focus Timer */}
-      <div className="rounded-2xl border border-slate-800 bg-[#121922] p-5 lg:col-span-5">
+      <div className="rounded-3xl bg-[#F2F2F7] p-6 lg:col-span-5">
         <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-            <Timer className="h-4 w-4 text-teal-400" />
+          <div className="flex items-center gap-2 text-base font-medium tracking-[-0.02em] text-[#1C1C1E]">
+            <Timer className="h-4 w-4 text-[#007AFF]" />
             Focus Timer
           </div>
-          <span className="font-mono text-xs text-slate-400">
-            Today: <span className="text-teal-300">{todayMinutes}m</span> / {dailyGoalMinutes}m ({pct}%)
+          <span className="font-mono text-xs text-[#6E6E73]">
+            Today: <strong className="text-[#007AFF]">{todayMinutes}m</strong> / {dailyGoalMinutes}m ({pct}%)
           </span>
         </div>
 
-        <div className="mb-4 rounded-xl border border-slate-800/80 bg-[#0d131b] px-4 py-6 text-center">
-          <div className="font-mono text-5xl font-bold tracking-tight text-slate-50">
+        <div className="mb-4 rounded-2xl bg-white px-5 py-7 text-center shadow-xs">
+          <div className="font-mono text-5xl font-semibold tracking-[-0.04em] text-[#1C1C1E]">
             {mm}:{ss}
           </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+          <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-[#F2F2F7]">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-teal-400 to-indigo-400 transition-all duration-500"
+              className="h-full rounded-full bg-[#007AFF] transition-all duration-500"
               style={{ width: `${pct}%` }}
             />
           </div>
-          <div className="mt-3 flex justify-center gap-2">
+          <div className="mt-4 flex justify-center gap-2">
             {[15, 25, 45, 50].map((m) => (
               <button
                 key={m}
                 onClick={() => applyPreset(m)}
-                className={`rounded-md border px-2.5 py-1 font-mono text-xs transition ${
+                className={`rounded-full px-3 py-1 font-mono text-xs font-medium transition ${
                   presetMinutes === m
-                    ? 'border-teal-400/50 bg-teal-400/15 text-teal-300'
-                    : 'border-slate-700/70 bg-slate-800/50 text-slate-400 hover:text-slate-200'
+                    ? 'bg-[#1C1C1E] text-white'
+                    : 'bg-[#F2F2F7] text-[#48484A] hover:bg-[#E5E5EA]'
                 }`}
               >
                 {m}m
@@ -112,14 +112,14 @@ export function StudyTimer({
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setRunning((r) => !r)}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-teal-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-teal-400"
+            className="blue-btn-shadow flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition"
           >
             {running ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
             {running ? 'Pause' : 'Start Timer'}
           </button>
           <button
             onClick={() => applyPreset(presetMinutes)}
-            className="rounded-xl border border-slate-700 bg-slate-800/60 p-2.5 text-slate-300 transition hover:bg-slate-700"
+            className="white-btn-shadow flex h-12 w-12 items-center justify-center rounded-full text-[#1C1C1E] transition"
             title="Reset timer"
           >
             <RotateCcw className="h-4 w-4" />
@@ -127,15 +127,15 @@ export function StudyTimer({
           {elapsedInSession >= 30 && (
             <button
               onClick={handleSaveElapsed}
-              className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2.5 text-xs font-medium text-emerald-300 transition hover:bg-emerald-500/25"
+              className="h-12 rounded-full bg-[#009963] px-4 text-xs font-medium text-white transition hover:bg-[#007a4f]"
             >
               Log +{Math.max(1, Math.round(elapsedInSession / 60))}m
             </button>
           )}
         </div>
 
-        <div className="mt-4 border-t border-slate-800 pt-3">
-          <div className="mb-2 text-[11px] font-medium uppercase tracking-wider text-slate-500">
+        <div className="mt-5 border-t border-[#E5E5EB] pt-4">
+          <div className="mb-2.5 text-[11px] font-medium uppercase tracking-wider text-[#6E6E73]">
             Quick log study time
           </div>
           <div className="flex flex-wrap gap-2">
@@ -143,7 +143,7 @@ export function StudyTimer({
               <button
                 key={m}
                 onClick={() => onLogMinutes(m)}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-700/80 bg-[#0d131b] px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-teal-400/50 hover:text-teal-300"
+                className="white-btn-shadow inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-medium text-[#1C1C1E] transition hover:border-[#007AFF]/50 hover:text-[#007AFF]"
               >
                 <Plus className="h-3 w-3" />
                 {m} min
@@ -154,31 +154,29 @@ export function StudyTimer({
       </div>
 
       {/* Daily Slot Checklist */}
-      <div className="rounded-2xl border border-slate-800 bg-[#121922] p-5 lg:col-span-7">
+      <div className="rounded-3xl bg-[#F2F2F7] p-6 lg:col-span-7">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-semibold text-slate-100">Today&apos;s Study Block Checklist</h3>
-            <p className="text-xs text-slate-400">
+            <h3 className="text-base font-medium tracking-[-0.02em] text-[#1C1C1E]">
+              Today&apos;s Study Block Checklist
+            </h3>
+            <p className="text-xs text-[#6E6E73]">
               Follow the time-boxed routine from Section 1.3 (no IDE autocomplete for coding blocks).
             </p>
           </div>
-          <div className="flex items-center gap-1 rounded-lg border border-slate-800 bg-[#0d131b] p-1 text-xs">
+          <div className="flex items-center gap-1 rounded-full border border-[#E5E5EB] bg-white p-1 text-xs">
             <button
               onClick={() => onModeChange('weekday')}
-              className={`rounded-md px-2.5 py-1 transition ${
-                mode === 'weekday'
-                  ? 'bg-indigo-500/20 font-medium text-indigo-300'
-                  : 'text-slate-400 hover:text-slate-200'
+              className={`rounded-full px-3 py-1 font-medium transition ${
+                mode === 'weekday' ? 'bg-[#1C1C1E] text-white' : 'text-[#6E6E73] hover:text-[#1C1C1E]'
               }`}
             >
               Weekday (2.5h)
             </button>
             <button
               onClick={() => onModeChange('weekend')}
-              className={`rounded-md px-2.5 py-1 transition ${
-                mode === 'weekend'
-                  ? 'bg-indigo-500/20 font-medium text-indigo-300'
-                  : 'text-slate-400 hover:text-slate-200'
+              className={`rounded-full px-3 py-1 font-medium transition ${
+                mode === 'weekend' ? 'bg-[#1C1C1E] text-white' : 'text-[#6E6E73] hover:text-[#1C1C1E]'
               }`}
             >
               Weekend (4h)
@@ -186,17 +184,17 @@ export function StudyTimer({
           </div>
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {slots.map((s, idx) => {
             const slotId = `${mode}-${idx}`;
             const done = slotsDone.includes(slotId);
             return (
               <div
                 key={slotId}
-                className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 transition ${
+                className={`flex items-center justify-between gap-3 rounded-2xl px-4 py-3.5 transition ${
                   done
-                    ? 'border-emerald-500/30 bg-emerald-500/10'
-                    : 'border-slate-800 bg-[#0d131b] hover:border-slate-700'
+                    ? 'bg-[#009963]/10 ring-1 ring-[#009963]/20'
+                    : 'bg-white shadow-xs hover:bg-[#FBFAFC]'
                 }`}
               >
                 <button
@@ -204,20 +202,20 @@ export function StudyTimer({
                   className="flex flex-1 items-start gap-3 text-left"
                 >
                   {done ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#009963]" />
                   ) : (
-                    <Circle className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+                    <Circle className="mt-0.5 h-4 w-4 shrink-0 text-[#8E8E93]" />
                   )}
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs text-teal-300">{s.slot}</span>
-                      <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                      <span className="font-mono text-xs font-medium text-[#007AFF]">{s.slot}</span>
+                      <span className="rounded-full bg-[#F2F2F7] px-2 py-0.5 font-mono text-[10px] text-[#48484A]">
                         {s.minutes}m
                       </span>
                     </div>
                     <p
                       className={`mt-0.5 text-sm ${
-                        done ? 'text-slate-400 line-through' : 'text-slate-200'
+                        done ? 'text-[#6E6E73] line-through' : 'text-[#1C1C1E]'
                       }`}
                     >
                       {s.activity}
@@ -226,7 +224,7 @@ export function StudyTimer({
                 </button>
                 <button
                   onClick={() => applyPreset(s.minutes)}
-                  className="shrink-0 rounded-lg border border-slate-700 px-2.5 py-1 text-[11px] font-medium text-slate-300 transition hover:border-teal-400/50 hover:text-teal-300"
+                  className="shrink-0 rounded-full border border-[#E5E5EB] bg-[#F2F2F7] px-3 py-1.5 text-[11px] font-medium text-[#1C1C1E] transition hover:bg-[#1C1C1E] hover:text-white"
                   title="Load this block duration into Focus Timer"
                 >
                   Load {s.minutes}m

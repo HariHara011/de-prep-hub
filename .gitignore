@@ -23,4 +23,5 @@ yarn-debug.log*
 yarn-error.log*
 *.tsbuildinfo
 
-# Note: backups/progress.json IS intentionally allowed so you can version your study progress in your private GitHub repo!
+# Keep personal progress backups out of public git history
+backups/*.json

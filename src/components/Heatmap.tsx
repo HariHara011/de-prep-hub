@@ -25,11 +25,11 @@ function getIntensity(entry: DailyActivityEntry | undefined, goal: number, minMi
 }
 
 const LEVEL_COLORS = [
-  'bg-slate-800/70 border-slate-700/40',
-  'bg-emerald-950 border-emerald-800/60',
-  'bg-emerald-800/80 border-emerald-600/60',
-  'bg-emerald-600 border-emerald-400/60',
-  'bg-teal-400 border-teal-200/80',
+  'bg-white border-[#E5E5EB]',
+  'bg-[#007AFF]/20 border-[#007AFF]/25',
+  'bg-[#007AFF]/45 border-[#007AFF]/45',
+  'bg-[#007AFF]/75 border-[#007AFF]/75',
+  'bg-[#0051B4] border-[#0051B4]',
 ];
 
 export function Heatmap({
@@ -47,7 +47,7 @@ export function Heatmap({
 
   const { columns, monthLabels } = useMemo(() => {
     const todayDate = new Date();
-    const todayDow = todayDate.getDay(); // 0=Sun..6=Sat
+    const todayDow = todayDate.getDay();
     const totalDays = weeksCount * 7;
     const endKey = addDays(todayKey, 6 - todayDow);
     const startKey = addDays(endKey, -(totalDays - 1));
@@ -79,23 +79,25 @@ export function Heatmap({
   }, [todayKey, weeksCount]);
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-[#121922] p-5">
+    <div className="rounded-3xl bg-[#F2F2F7] p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-slate-100">Daily Study Streak Heatmap</h3>
-          <p className="text-xs text-slate-400">
+          <h3 className="text-base font-medium tracking-[-0.02em] text-[#1C1C1E]">
+            Daily Study Streak Heatmap
+          </h3>
+          <p className="text-xs text-[#6E6E73]">
             Every day with ≥{minMinutesForStreak}m logged or ≥1 item completed extends your streak.
           </p>
         </div>
-        <div className="flex items-center gap-1 rounded-lg border border-slate-800 bg-[#0d131b] p-1 text-xs">
+        <div className="flex items-center gap-1 rounded-full border border-[#E5E5EB] bg-white p-1 text-xs">
           {[12, 20, 36].map((w) => (
             <button
               key={w}
               onClick={() => setWeeksCount(w)}
-              className={`rounded-md px-2.5 py-1 transition ${
+              className={`rounded-full px-3 py-1 font-medium transition ${
                 weeksCount === w
-                  ? 'bg-teal-500/20 font-medium text-teal-300'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#1C1C1E] text-white'
+                  : 'text-[#6E6E73] hover:text-[#1C1C1E]'
               }`}
             >
               {w === 12 ? '3 mo' : w === 20 ? '5 mo' : '9 mo'}
@@ -105,8 +107,8 @@ export function Heatmap({
       </div>
 
       <div className="overflow-x-auto pb-2">
-        <div className="inline-block min-w-max">
-          <div className="mb-1.5 flex pl-8 text-[10px] text-slate-500">
+        <div className="inline-block min-w-max rounded-2xl bg-white p-4">
+          <div className="mb-1.5 flex pl-8 text-[10px] font-medium text-[#8E8E93]">
             {columns.map((_, i) => {
               const found = monthLabels.find((m) => m.colIndex === i);
               return (
@@ -117,7 +119,7 @@ export function Heatmap({
             })}
           </div>
           <div className="flex gap-1">
-            <div className="mr-1 flex flex-col justify-between py-0.5 text-[10px] text-slate-500">
+            <div className="mr-1 flex flex-col justify-between py-0.5 text-[10px] text-[#8E8E93]">
               <span>Sun</span>
               <span>Tue</span>
               <span>Thu</span>
@@ -128,7 +130,9 @@ export function Heatmap({
                 {col.map((dateKey) => {
                   const isFuture = dateKey > todayKey;
                   const entry = dailyActivity[dateKey];
-                  const level = isFuture ? -1 : getIntensity(entry, dailyGoalMinutes, minMinutesForStreak);
+                  const level = isFuture
+                    ? -1
+                    : getIntensity(entry, dailyGoalMinutes, minMinutesForStreak);
                   const isToday = dateKey === todayKey;
 
                   return (
@@ -139,11 +143,11 @@ export function Heatmap({
                       onMouseEnter={() => !isFuture && setHovered({ dateKey, entry })}
                       onMouseLeave={() => setHovered(null)}
                       onClick={() => !isFuture && onSelectDate?.(dateKey)}
-                      className={`h-3.5 w-3.5 rounded-[3px] border transition ${
+                      className={`h-3.5 w-3.5 rounded-[4px] border transition ${
                         isFuture
-                          ? 'border-transparent bg-slate-900/30'
-                          : `${LEVEL_COLORS[level]} hover:scale-110 hover:border-teal-300`
-                      } ${isToday ? 'ring-1 ring-teal-300 ring-offset-1 ring-offset-[#121922]' : ''}`}
+                          ? 'border-transparent bg-[#F2F2F7]'
+                          : `${LEVEL_COLORS[level]} hover:scale-110 hover:border-[#007AFF]`
+                      } ${isToday ? 'ring-2 ring-[#009963] ring-offset-1 ring-offset-white' : ''}`}
                       title={
                         isFuture
                           ? dateKey
@@ -159,23 +163,23 @@ export function Heatmap({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div className="min-h-[18px] text-slate-400">
+        <div className="min-h-[18px] text-[#48484A]">
           {hovered ? (
             <span>
-              <span className="font-mono text-slate-200">{hovered.dateKey}</span>
+              <span className="font-mono font-medium text-[#1C1C1E]">{hovered.dateKey}</span>
               {' · '}
-              <span className="text-emerald-300">{hovered.entry?.minutes ?? 0} min</span>
+              <span className="font-medium text-[#007AFF]">{hovered.entry?.minutes ?? 0} min</span>
               {' · '}
-              <span className="text-teal-300">
+              <span className="font-medium text-[#009963]">
                 {hovered.entry?.completedIds.length ?? 0} items completed
               </span>
-              {hovered.entry?.journal ? ' · 📝 note saved' : ''}
+              {hovered.entry?.journal ? ' · note saved' : ''}
             </span>
           ) : (
-            <span>Click any past square to jump to that day&apos;s study log.</span>
+            <span className="text-[#6E6E73]">Click any past square to jump to that day&apos;s study log.</span>
           )}
         </div>
-        <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+        <div className="flex items-center gap-1.5 text-[11px] text-[#6E6E73]">
           <span>Less</span>
           {LEVEL_COLORS.map((cls, i) => (
             <span key={i} className={`inline-block h-3 w-3 rounded-[3px] border ${cls}`} />

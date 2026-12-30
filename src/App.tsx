@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react';
 import {
+  ArrowUpRight,
   BookOpen,
   Calendar,
-  Flame,
   LayoutDashboard,
   Layers,
   NotebookPen,
-  ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import { prepDataset } from './data/dataset';
@@ -19,13 +18,13 @@ import { GenAITab } from './components/GenAITab';
 import { ResourcesTab } from './components/ResourcesTab';
 import { TrackerTab } from './components/TrackerTab';
 
-const NAV_ITEMS: { id: DepartmentId; label: string; icon: typeof LayoutDashboard }[] = [
-  { id: 'overview', label: 'Overview & Today', icon: LayoutDashboard },
-  { id: 'plan', label: '6-Week Prep Plan', icon: Calendar },
-  { id: 'questions', label: 'Question Bank (Ranked)', icon: Layers },
-  { id: 'genai', label: 'GenAI / LLM / Agents', icon: Sparkles },
-  { id: 'resources', label: 'Resources Vault', icon: BookOpen },
-  { id: 'tracker', label: 'Study Log & Backup', icon: NotebookPen },
+const NAV_ITEMS: { id: DepartmentId; shortLabel: string; label: string; icon: typeof LayoutDashboard }[] = [
+  { id: 'overview', shortLabel: 'Today', label: 'Overview & Today', icon: LayoutDashboard },
+  { id: 'plan', shortLabel: '6-Week', label: '6-Week Prep Plan', icon: Calendar },
+  { id: 'questions', shortLabel: 'Questions', label: 'Question Bank (Ranked)', icon: Layers },
+  { id: 'genai', shortLabel: 'GenAI', label: 'GenAI / LLM / Agents', icon: Sparkles },
+  { id: 'resources', shortLabel: 'Resources', label: 'Resources Vault', icon: BookOpen },
+  { id: 'tracker', shortLabel: 'Log', label: 'Study Log & Backup', icon: NotebookPen },
 ];
 
 export default function App() {
@@ -50,97 +49,101 @@ export default function App() {
     progress.state.manualPatchItems.filter((p) => !p.resolved).length;
 
   return (
-    <div className="min-h-screen bg-[#0b1016] text-slate-100">
-      {/* Hero Header */}
-      <header className="hero-mesh border-b border-slate-800/80">
-        <div className="mx-auto max-w-7xl px-4 pb-5 pt-7 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="max-w-3xl">
-              <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                {prepDataset.meta.title}
+    <div className="min-h-screen bg-white text-[#1C1C1E] pb-28">
+      {/* Minimal Editorial Top Brand Bar */}
+      <header className="hero-wash border-b border-[#E5E5EB]">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+          <div className="flex h-16 items-center justify-between gap-4">
+            <button
+              onClick={() => handleNavigate('overview')}
+              className="flex items-center gap-2.5 text-left"
+            >
+              <span className="eyebrow-sqr" />
+              <span className="text-[15px] font-semibold tracking-[-0.02em] text-[#1C1C1E]">
+                de.prep<span className="text-[#8E8E93] font-normal">/studio</span>
+              </span>
+            </button>
+
+            <div className="flex items-center gap-2.5">
+              <span className="hidden items-center gap-1.5 rounded-full border border-[#E5E5EB] bg-[#F2F2F7] px-3 py-1 text-[11px] font-medium text-[#48484A] sm:inline-flex">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#009963]" />
+                Local-Only · No Cloud · Public GitHub
+              </span>
+              <button
+                onClick={() => handleNavigate('tracker')}
+                className="black-btn-shadow inline-flex h-9 items-center gap-2 rounded-full pl-3.5 pr-1 text-xs font-medium transition"
+              >
+                <span>{progress.streakStats.currentStreak}d streak</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#1C1C1E]">
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Editorial Hero Title (Full on Overview, Compact on Sub-tabs) */}
+          {activeTab === 'overview' ? (
+            <div className="pb-12 pt-10 sm:pb-16 sm:pt-14">
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#E5E5EB] bg-white px-3.5 py-1.5 text-xs font-medium text-[#48484A] shadow-xs">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#009963] opacity-60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#009963]" />
+                </span>
+                {prepDataset.meta.sourceCount} screenshots preserved · {prepDataset.meta.totalHoursLabel} · {prepDataset.genAI.questions.length} GenAI Qs
+              </div>
+
+              <h1 className="max-w-4xl text-[2.6rem] font-medium leading-[1.06] tracking-[-0.04em] text-[#1C1C1E] sm:text-[3.75rem] lg:text-[4.6rem]">
+                Staff Data Engineer{' '}
+                <span className="text-[#8E8E93]">prep, built for</span> daily streaks.
               </h1>
-              <p className="mt-2 text-sm leading-relaxed text-slate-300">
+
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#48484A] sm:text-[17px]">
                 {prepDataset.meta.subtitle}
               </p>
-              <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-medium">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-400/10 px-3 py-1 text-emerald-300">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  Local-Only · Private GitHub
-                </span>
-                <span className="rounded-full border border-teal-400/35 bg-teal-400/10 px-3 py-1 text-teal-300">
-                  {prepDataset.meta.sourceCount} screenshots preserved
-                </span>
-                <span className="rounded-full border border-indigo-400/35 bg-indigo-400/10 px-3 py-1 text-indigo-300">
-                  {prepDataset.meta.totalHoursLabel}
-                </span>
-                <span className="rounded-full border border-amber-400/35 bg-amber-400/10 px-3 py-1 text-amber-300">
-                  {prepDataset.genAI.questions.length} GenAI / LLM / agent questions
-                </span>
-                <span className="rounded-full border border-slate-600/50 bg-slate-800/60 px-3 py-1 text-slate-300">
-                  Provenance-tagged — zero fabricated links
-                </span>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <button
+                  onClick={() => handleNavigate('plan')}
+                  className="blue-btn-shadow inline-flex h-13 items-center gap-3 rounded-full pl-6 pr-1.5 text-sm font-medium transition"
+                >
+                  <span>Start 6-Week Plan</span>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#007AFF]">
+                    <ArrowUpRight className="h-4 w-4" />
+                  </span>
+                </button>
+                <button
+                  onClick={() => handleNavigate('questions')}
+                  className="white-btn-shadow inline-flex h-13 items-center gap-3 rounded-full pl-6 pr-1.5 text-sm font-medium transition"
+                >
+                  <span>Browse Question Bank</span>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1C1C1E] text-white">
+                    <ArrowUpRight className="h-4 w-4" />
+                  </span>
+                </button>
+                <button
+                  onClick={() => handleNavigate('genai')}
+                  className="inline-flex h-13 items-center gap-2 rounded-full border border-[#E5E5EB] bg-[#F2F2F7] px-5 text-sm font-medium text-[#1C1C1E] transition hover:bg-[#E5E5EA]"
+                >
+                  <Sparkles className="h-4 w-4 text-[#007AFF]" />
+                  <span>{prepDataset.genAI.questions.length} GenAI Questions</span>
+                </button>
               </div>
             </div>
-
-            {/* Live Streak Pill */}
-            <button
-              onClick={() => handleNavigate('tracker')}
-              className="flex items-center gap-3 rounded-2xl border border-slate-700/80 bg-[#0d131b]/90 px-4 py-3 text-left transition hover:border-teal-400/50"
-            >
-              <div className="rounded-xl bg-orange-500/15 p-2">
-                <Flame
-                  className={`h-5 w-5 ${
-                    progress.streakStats.currentStreak > 0 ? 'text-orange-400' : 'text-slate-500'
-                  }`}
-                />
-              </div>
-              <div>
-                <div className="font-mono text-xl font-bold leading-none text-white">
-                  {progress.streakStats.currentStreak}d streak
-                </div>
-                <div className="mt-1 text-[11px] text-slate-400">
-                  {progress.streakStats.todayMinutes}m today · {progress.streakStats.totalHours}h total
-                </div>
-              </div>
-            </button>
-          </div>
+          ) : (
+            <div className="pb-8 pt-6">
+              <h1 className="text-3xl font-medium tracking-[-0.035em] text-[#1C1C1E] sm:text-4xl">
+                {NAV_ITEMS.find((n) => n.id === activeTab)?.label}
+              </h1>
+              <p className="mt-1.5 text-sm text-[#6E6E73]">
+                {prepDataset.meta.sourceCount} screenshots preserved · Provenance-tagged · Local-only storage
+              </p>
+            </div>
+          )}
         </div>
-
-        {/* Sticky Navigation Bar */}
-        <nav className="sticky top-0 z-30 border-t border-slate-800/80 bg-[#0e141d]/95 backdrop-blur-md">
-          <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6 lg:px-8">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => handleNavigate(item.id)}
-                  className={`relative flex shrink-0 items-center gap-2 px-3.5 py-3 text-xs font-semibold transition sm:text-sm ${
-                    isActive
-                      ? 'text-teal-300'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  <span>{item.label}</span>
-                  {item.id === 'tracker' && totalPatchCount > 0 && (
-                    <span className="rounded-full bg-rose-500/20 px-1.5 py-0.5 font-mono text-[10px] text-rose-300">
-                      {totalPatchCount}
-                    </span>
-                  )}
-                  {isActive && (
-                    <span className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-teal-400" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </nav>
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:px-12">
         {activeTab === 'overview' && (
           <OverviewTab
             dataset={prepDataset}
@@ -217,11 +220,73 @@ export default function App() {
         )}
       </main>
 
-      {/* Footer */}
-      <footer className="mt-10 border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
-        Local-only Data Engineering Prep Hub · Zero cloud, zero telemetry · Progress stored in{' '}
-        <code className="font-mono text-slate-400">localStorage</code> with JSON backup for your private GitHub repo.
+      {/* Clean Footer */}
+      <footer className="mt-8 border-t border-[#E5E5EB] py-8 text-center text-xs text-[#6E6E73]">
+        Local-only Data Engineering Prep Hub · Zero cloud deployment, zero telemetry · Progress stored in{' '}
+        <code className="rounded bg-[#F2F2F7] px-1.5 py-0.5 font-mono text-[#1C1C1E]">
+          localStorage
+        </code>{' '}
+        with JSON backup for your public GitHub repo.
       </footer>
+
+      {/* Signature Floating Bottom Navigation Dock (dmazing.studio style) */}
+      <nav
+        aria-label="Primary sections"
+        className="floating-dock fixed bottom-5 left-1/2 z-40 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-1 rounded-full p-1.5"
+      >
+        <div className="flex items-center gap-0.5 overflow-x-auto rounded-full bg-[#3D3D3D] p-1">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => handleNavigate(item.id)}
+                className={`relative flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium transition ${
+                  isActive
+                    ? 'bg-white text-[#1C1C1E] shadow-sm'
+                    : 'text-white/75 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{item.shortLabel}</span>
+                {item.id === 'tracker' && totalPatchCount > 0 && (
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] leading-none ${
+                      isActive ? 'bg-rose-500 text-white' : 'bg-rose-500/80 text-white'
+                    }`}
+                  >
+                    {totalPatchCount}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Floating Bottom-Right Live Status Pill (desktop) */}
+      <button
+        onClick={() => handleNavigate('tracker')}
+        className="floating-dock fixed bottom-5 right-5 z-40 hidden items-center gap-2 rounded-full bg-[#2C2C2E] px-3.5 py-2.5 text-xs font-medium text-white transition hover:scale-[1.02] xl:flex"
+      >
+        <span className="relative flex h-2 w-2">
+          <span
+            className={`absolute inline-flex h-full w-full rounded-full opacity-75 ${
+              progress.streakStats.isTodayActive ? 'animate-ping bg-[#009963]' : 'bg-[#007AFF]'
+            }`}
+          />
+          <span
+            className={`relative inline-flex h-2 w-2 rounded-full ${
+              progress.streakStats.isTodayActive ? 'bg-[#009963]' : 'bg-[#007AFF]'
+            }`}
+          />
+        </span>
+        <span className="font-mono">
+          {progress.streakStats.isTodayActive ? 'Streak active' : 'Log today'} ·{' '}
+          {progress.streakStats.todayMinutes}m
+        </span>
+      </button>
     </div>
   );
 }

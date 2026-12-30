@@ -10,13 +10,18 @@ import {
 } from 'lucide-react';
 import type { FlashcardItem, PrepCheckpoint, ProgressState } from '../types/prep';
 import { getLocalDateKey } from '../hooks/useProgress';
+import { SectionEyebrow } from './ProvenanceBadge';
 
 interface TrackerTabProps {
   state: ProgressState;
   autoPatchCheckpoints: PrepCheckpoint[];
   dueFlashcards: FlashcardItem[];
   initialDateKey?: string;
-  onSaveJournal: (journal: string, mood: 'great' | 'solid' | 'tough' | undefined, dateKey: string) => void;
+  onSaveJournal: (
+    journal: string,
+    mood: 'great' | 'solid' | 'tough' | undefined,
+    dateKey: string
+  ) => void;
   onLogMinutes: (minutes: number, dateKey: string) => void;
   onAddFlashcard: (front: string, back: string, dept: string) => void;
   onReviewFlashcard: (id: string, quality: 'again' | 'good' | 'easy') => void;
@@ -51,22 +56,21 @@ export function TrackerTab({
   const [dateKey, setDateKey] = useState(initialDateKey || getLocalDateKey());
   const dayEntry = state.dailyActivity[dateKey];
   const [journalDraft, setJournalDraft] = useState(dayEntry?.journal ?? '');
-  const [moodDraft, setMoodDraft] = useState<'great' | 'solid' | 'tough' | undefined>(dayEntry?.mood);
+  const [moodDraft, setMoodDraft] = useState<'great' | 'solid' | 'tough' | undefined>(
+    dayEntry?.mood
+  );
   const [manualMins, setManualMins] = useState('30');
   const [saveToast, setSaveToast] = useState<string | null>(null);
 
-  // Flashcards state
   const [fcFront, setFcFront] = useState('');
   const [fcBack, setFcBack] = useState('');
   const [fcDept, setFcDept] = useState('SQL');
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
 
-  // Manual patch list state
   const [patchTitle, setPatchTitle] = useState('');
   const [patchDept, setPatchDept] = useState('System Design');
   const [patchReason, setPatchReason] = useState('');
 
-  // Backup import state
   const fileRef = useRef<HTMLInputElement>(null);
   const [backupMsg, setBackupMsg] = useState<string | null>(null);
 
@@ -89,30 +93,30 @@ export function TrackerTab({
     .slice(0, 14);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Daily Study Journal */}
       <div className="grid gap-4 lg:grid-cols-12">
-        <div className="rounded-2xl border border-slate-800 bg-[#121922] p-5 lg:col-span-7">
+        <div className="rounded-3xl bg-[#F2F2F7] p-6 lg:col-span-7">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-white">Daily Study Log (replaces weekly-log.md)</h2>
-              <p className="text-xs text-slate-400">
-                Record what you practiced, mistakes caught, and minutes studied. Stored locally in your browser.
+              <SectionEyebrow light="Daily" strong="Study Log" />
+              <p className="mt-1 text-xs text-[#6E6E73]">
+                Replaces weekly-log.md. Stored locally in your browser.
               </p>
             </div>
             <input
               type="date"
               value={dateKey}
               onChange={(e) => handleDateChange(e.target.value)}
-              className="rounded-xl border border-slate-700 bg-[#0d131b] px-3 py-1.5 font-mono text-xs text-slate-200"
+              className="rounded-full border border-[#E5E5EB] bg-white px-3.5 py-1.5 font-mono text-xs text-[#1C1C1E]"
             />
           </div>
 
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <span className="text-xs text-slate-400">
-              Logged on <span className="font-mono text-teal-300">{dateKey}</span>:{' '}
-              <strong className="text-white">{dayEntry?.minutes ?? 0} min</strong> ·{' '}
-              <strong className="text-white">{dayEntry?.completedIds.length ?? 0} items</strong>
+            <span className="text-xs text-[#48484A]">
+              Logged on <span className="font-mono font-medium text-[#007AFF]">{dateKey}</span>:{' '}
+              <strong className="text-[#1C1C1E]">{dayEntry?.minutes ?? 0} min</strong> ·{' '}
+              <strong className="text-[#1C1C1E]">{dayEntry?.completedIds.length ?? 0} items</strong>
             </span>
             <div className="ml-auto flex items-center gap-1.5">
               <input
@@ -121,11 +125,11 @@ export function TrackerTab({
                 max={600}
                 value={manualMins}
                 onChange={(e) => setManualMins(e.target.value)}
-                className="w-16 rounded-lg border border-slate-700 bg-[#0d131b] px-2 py-1 font-mono text-xs text-slate-100"
+                className="w-16 rounded-full border border-[#E5E5EB] bg-white px-3 py-1 font-mono text-xs text-[#1C1C1E]"
               />
               <button
                 onClick={() => onLogMinutes(Math.max(1, Number(manualMins) || 15), dateKey)}
-                className="rounded-lg bg-teal-500/20 px-2.5 py-1 text-xs font-semibold text-teal-300 hover:bg-teal-500/30"
+                className="rounded-full bg-[#1C1C1E] px-3 py-1 text-xs font-medium text-white hover:bg-[#3A3A3C]"
               >
                 + Add min
               </button>
@@ -137,13 +141,13 @@ export function TrackerTab({
               <button
                 key={m}
                 onClick={() => setMoodDraft(m)}
-                className={`rounded-lg border px-3 py-1 capitalize transition ${
+                className={`rounded-full px-3.5 py-1.5 font-medium capitalize transition ${
                   moodDraft === m
-                    ? 'border-teal-400/50 bg-teal-400/15 text-teal-200'
-                    : 'border-slate-700 bg-[#0d131b] text-slate-400'
+                    ? 'bg-[#007AFF] text-white'
+                    : 'bg-white text-[#48484A] hover:text-[#1C1C1E]'
                 }`}
               >
-                {m === 'great' ? '🔥 Great' : m === 'solid' ? '✅ Solid' : '💪 Tough'}
+                {m === 'great' ? 'Great' : m === 'solid' ? 'Solid' : 'Tough'}
               </button>
             ))}
           </div>
@@ -153,43 +157,45 @@ export function TrackerTab({
             onChange={(e) => setJournalDraft(e.target.value)}
             placeholder="Today's wins, SQL/Spark/Design mistakes, links revisited, and tomorrow's first task..."
             rows={5}
-            className="w-full rounded-xl border border-slate-700 bg-[#0d131b] px-3.5 py-3 text-sm text-slate-100 placeholder-slate-500 focus:border-teal-400 focus:outline-none"
+            className="w-full rounded-2xl border border-[#E5E5EB] bg-white px-4 py-3 text-sm text-[#1C1C1E] placeholder-[#8E8E93] focus:border-[#007AFF] focus:outline-none"
           />
 
           <div className="mt-3 flex items-center gap-3">
             <button
               onClick={handleSaveLog}
-              className="rounded-xl bg-teal-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-teal-400"
+              className="blue-btn-shadow rounded-full px-5 py-2.5 text-xs font-medium"
             >
               Save Daily Log
             </button>
-            {saveToast && <span className="text-xs text-emerald-300">{saveToast}</span>}
+            {saveToast && <span className="text-xs font-medium text-[#009963]">{saveToast}</span>}
           </div>
         </div>
 
         {/* Recent Activity Timeline */}
-        <div className="rounded-2xl border border-slate-800 bg-[#121922] p-5 lg:col-span-5">
-          <h3 className="mb-3 text-sm font-bold text-white">Recent Study Days</h3>
+        <div className="rounded-3xl bg-[#F2F2F7] p-6 lg:col-span-5">
+          <h3 className="mb-4 text-base font-medium tracking-[-0.02em] text-[#1C1C1E]">
+            Recent Study Days
+          </h3>
           <div className="max-h-[300px] space-y-2 overflow-y-auto pr-1">
             {recentLogs.length === 0 ? (
-              <p className="text-xs text-slate-500">
+              <div className="rounded-2xl bg-white p-5 text-xs text-[#6E6E73]">
                 No study days logged yet. Complete a drill or save a journal entry to start your streak!
-              </p>
+              </div>
             ) : (
               recentLogs.map((log) => (
                 <button
                   key={log.date}
                   onClick={() => handleDateChange(log.date)}
-                  className="w-full rounded-xl border border-slate-800 bg-[#0d131b] p-3 text-left transition hover:border-slate-700"
+                  className="w-full rounded-2xl bg-white p-3.5 text-left shadow-xs transition hover:shadow-md"
                 >
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-mono font-semibold text-teal-300">{log.date}</span>
-                    <span className="font-mono text-slate-400">
+                    <span className="font-mono font-semibold text-[#007AFF]">{log.date}</span>
+                    <span className="font-mono text-[#6E6E73]">
                       {log.minutes}m · {log.completedIds.length} done
                     </span>
                   </div>
                   {log.journal && (
-                    <p className="mt-1 line-clamp-2 text-[11px] text-slate-300">{log.journal}</p>
+                    <p className="mt-1 line-clamp-2 text-[11px] text-[#48484A]">{log.journal}</p>
                   )}
                 </button>
               ))
@@ -199,12 +205,14 @@ export function TrackerTab({
       </div>
 
       {/* Week-6 Patch List */}
-      <div className="rounded-2xl border border-slate-800 bg-[#121922] p-5">
-        <div className="mb-3 flex items-center gap-2">
-          <AlertTriangle className="h-5 w-5 text-rose-400" />
-          <h3 className="text-base font-bold text-white">Week-6 Patch List</h3>
+      <div className="rounded-3xl bg-[#F2F2F7] p-6">
+        <div className="mb-2 flex items-center gap-2">
+          <AlertTriangle className="h-5 w-5 text-rose-500" />
+          <h3 className="text-base font-medium tracking-[-0.02em] text-[#1C1C1E]">
+            Week-6 Patch List
+          </h3>
         </div>
-        <p className="mb-4 text-xs text-slate-400">
+        <p className="mb-4 text-xs text-[#6E6E73]">
           Weekly checkpoints scored below 3/5 automatically appear here. Add any extra weak spots manually.
         </p>
 
@@ -213,13 +221,13 @@ export function TrackerTab({
             {autoPatchCheckpoints.map((cp) => (
               <div
                 key={cp.id}
-                className="flex items-center justify-between rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs"
+                className="flex items-center justify-between rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs"
               >
                 <div>
-                  <span className="font-semibold text-rose-200">{cp.title}</span>
-                  <p className="text-rose-200/70">{cp.criteria}</p>
+                  <span className="font-semibold text-rose-900">{cp.title}</span>
+                  <p className="text-rose-700">{cp.criteria}</p>
                 </div>
-                <span className="font-mono font-bold text-rose-300">
+                <span className="font-mono font-bold text-rose-600">
                   {state.checkpointScores[cp.id]}/5
                 </span>
               </div>
@@ -232,19 +240,19 @@ export function TrackerTab({
             value={patchTitle}
             onChange={(e) => setPatchTitle(e.target.value)}
             placeholder="Topic to patch (e.g., Spark AQE skew joins)..."
-            className="rounded-xl border border-slate-700 bg-[#0d131b] px-3 py-2 text-xs text-slate-100 sm:col-span-4"
+            className="rounded-full border border-[#E5E5EB] bg-white px-4 py-2 text-xs text-[#1C1C1E] sm:col-span-4"
           />
           <input
             value={patchDept}
             onChange={(e) => setPatchDept(e.target.value)}
             placeholder="Department"
-            className="rounded-xl border border-slate-700 bg-[#0d131b] px-3 py-2 text-xs text-slate-100 sm:col-span-2"
+            className="rounded-full border border-[#E5E5EB] bg-white px-4 py-2 text-xs text-[#1C1C1E] sm:col-span-2"
           />
           <input
             value={patchReason}
             onChange={(e) => setPatchReason(e.target.value)}
             placeholder="What tripped you up?"
-            className="rounded-xl border border-slate-700 bg-[#0d131b] px-3 py-2 text-xs text-slate-100 sm:col-span-4"
+            className="rounded-full border border-[#E5E5EB] bg-white px-4 py-2 text-xs text-[#1C1C1E] sm:col-span-4"
           />
           <button
             onClick={() => {
@@ -253,7 +261,7 @@ export function TrackerTab({
               setPatchTitle('');
               setPatchReason('');
             }}
-            className="inline-flex items-center justify-center gap-1 rounded-xl bg-rose-500/20 px-3 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/30 sm:col-span-2"
+            className="black-btn-shadow inline-flex items-center justify-center gap-1 rounded-full px-4 py-2 text-xs font-medium sm:col-span-2"
           >
             <Plus className="h-3.5 w-3.5" /> Add
           </button>
@@ -263,28 +271,28 @@ export function TrackerTab({
           {state.manualPatchItems.map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-[#0d131b] px-3.5 py-2.5 text-xs"
+              className="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 text-xs shadow-xs"
             >
               <button
                 onClick={() => onToggleManualPatch(item.id)}
                 className="flex flex-1 items-center gap-2.5 text-left"
               >
                 <CheckCircle2
-                  className={`h-4 w-4 ${item.resolved ? 'text-emerald-400' : 'text-slate-600'}`}
+                  className={`h-4 w-4 ${item.resolved ? 'text-[#009963]' : 'text-[#C7C7CC]'}`}
                 />
                 <div>
-                  <span className={item.resolved ? 'text-slate-500 line-through' : 'font-medium text-slate-100'}>
+                  <span className={item.resolved ? 'text-[#8E8E93] line-through' : 'font-medium text-[#1C1C1E]'}>
                     {item.title}
                   </span>
-                  <span className="ml-2 rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">
+                  <span className="ml-2 rounded-full bg-[#F2F2F7] px-2 py-0.5 text-[10px] text-[#48484A]">
                     {item.department}
                   </span>
-                  {item.reason && <p className="text-slate-400">{item.reason}</p>}
+                  {item.reason && <p className="text-[#6E6E73]">{item.reason}</p>}
                 </div>
               </button>
               <button
                 onClick={() => onDeleteManualPatch(item.id)}
-                className="text-slate-600 hover:text-rose-400"
+                className="text-[#C7C7CC] hover:text-rose-500"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -294,14 +302,14 @@ export function TrackerTab({
       </div>
 
       {/* Spaced-Repetition Flashcards */}
-      <div className="rounded-2xl border border-slate-800 bg-[#121922] p-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="text-base font-bold text-white">Anki-Style Mistake Flashcards</h3>
-            <p className="text-xs text-slate-400">
-              {dueFlashcards.length} due today · {state.flashcards.length} total cards (Add 3 cards from today&apos;s mistakes!)
-            </p>
-          </div>
+      <div className="rounded-3xl bg-[#F2F2F7] p-6">
+        <div className="mb-4">
+          <h3 className="text-base font-medium tracking-[-0.02em] text-[#1C1C1E]">
+            Anki-Style Mistake Flashcards
+          </h3>
+          <p className="text-xs text-[#6E6E73]">
+            {dueFlashcards.length} due today · {state.flashcards.length} total cards (Add 3 cards from today&apos;s mistakes!)
+          </p>
         </div>
 
         <div className="mb-4 grid gap-2 sm:grid-cols-12">
@@ -309,19 +317,19 @@ export function TrackerTab({
             value={fcFront}
             onChange={(e) => setFcFront(e.target.value)}
             placeholder="Question / prompt..."
-            className="rounded-xl border border-slate-700 bg-[#0d131b] px-3 py-2 text-xs text-slate-100 sm:col-span-4"
+            className="rounded-full border border-[#E5E5EB] bg-white px-4 py-2 text-xs text-[#1C1C1E] sm:col-span-4"
           />
           <input
             value={fcBack}
             onChange={(e) => setFcBack(e.target.value)}
             placeholder="Answer / key insight..."
-            className="rounded-xl border border-slate-700 bg-[#0d131b] px-3 py-2 text-xs text-slate-100 sm:col-span-4"
+            className="rounded-full border border-[#E5E5EB] bg-white px-4 py-2 text-xs text-[#1C1C1E] sm:col-span-4"
           />
           <input
             value={fcDept}
             onChange={(e) => setFcDept(e.target.value)}
             placeholder="Topic"
-            className="rounded-xl border border-slate-700 bg-[#0d131b] px-3 py-2 text-xs text-slate-100 sm:col-span-2"
+            className="rounded-full border border-[#E5E5EB] bg-white px-4 py-2 text-xs text-[#1C1C1E] sm:col-span-2"
           />
           <button
             onClick={() => {
@@ -330,7 +338,7 @@ export function TrackerTab({
               setFcFront('');
               setFcBack('');
             }}
-            className="inline-flex items-center justify-center gap-1 rounded-xl bg-indigo-500/20 px-3 py-2 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/30 sm:col-span-2"
+            className="blue-btn-shadow inline-flex items-center justify-center gap-1 rounded-full px-4 py-2 text-xs font-medium sm:col-span-2"
           >
             <Plus className="h-3.5 w-3.5" /> Add Card
           </button>
@@ -343,39 +351,37 @@ export function TrackerTab({
             return (
               <div
                 key={c.id}
-                className={`rounded-xl border p-4 text-xs ${
-                  isDue ? 'border-teal-500/40 bg-[#0d131b]' : 'border-slate-800 bg-[#0d131b]/60'
+                className={`rounded-2xl bg-white p-4 text-xs shadow-xs ${
+                  isDue ? 'ring-1 ring-[#007AFF]/40' : 'opacity-80'
                 }`}
               >
-                <div className="mb-1.5 flex items-center justify-between">
-                  <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="rounded-full bg-[#F2F2F7] px-2.5 py-0.5 text-[10px] font-medium text-[#48484A]">
                     {c.department}
                   </span>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[10px] text-slate-400">
+                    <span className="font-mono text-[10px] text-[#007AFF]">
                       {isDue ? 'Due now' : `Next: ${c.nextReviewDate}`}
                     </span>
                     <button
                       onClick={() => onDeleteFlashcard(c.id)}
-                      className="text-slate-600 hover:text-rose-400"
+                      className="text-[#C7C7CC] hover:text-rose-500"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>
-                <p className="text-sm font-medium text-slate-100">{c.front}</p>
+                <p className="text-sm font-medium text-[#1C1C1E]">{c.front}</p>
                 {isOpen ? (
                   <>
-                    <p className="mt-2 rounded-lg border border-slate-800 bg-[#121922] p-2.5 text-slate-300">
-                      {c.back}
-                    </p>
+                    <p className="mt-2 rounded-xl bg-[#F2F2F7] p-3 text-[#48484A]">{c.back}</p>
                     <div className="mt-2.5 flex gap-2">
                       <button
                         onClick={() => {
                           onReviewFlashcard(c.id, 'again');
                           setRevealed((r) => ({ ...r, [c.id]: false }));
                         }}
-                        className="flex-1 rounded-lg bg-rose-500/20 py-1.5 font-semibold text-rose-300"
+                        className="flex-1 rounded-full bg-rose-100 py-1.5 font-medium text-rose-700"
                       >
                         Again (1d)
                       </button>
@@ -384,7 +390,7 @@ export function TrackerTab({
                           onReviewFlashcard(c.id, 'good');
                           setRevealed((r) => ({ ...r, [c.id]: false }));
                         }}
-                        className="flex-1 rounded-lg bg-teal-500/20 py-1.5 font-semibold text-teal-300"
+                        className="flex-1 rounded-full bg-[#007AFF]/15 py-1.5 font-medium text-[#0051B4]"
                       >
                         Good
                       </button>
@@ -393,7 +399,7 @@ export function TrackerTab({
                           onReviewFlashcard(c.id, 'easy');
                           setRevealed((r) => ({ ...r, [c.id]: false }));
                         }}
-                        className="flex-1 rounded-lg bg-emerald-500/20 py-1.5 font-semibold text-emerald-300"
+                        className="flex-1 rounded-full bg-[#009963]/15 py-1.5 font-medium text-[#007a4f]"
                       >
                         Easy
                       </button>
@@ -402,7 +408,7 @@ export function TrackerTab({
                 ) : (
                   <button
                     onClick={() => setRevealed((r) => ({ ...r, [c.id]: true }))}
-                    className="mt-3 rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:border-teal-400"
+                    className="mt-3 rounded-full border border-[#E5E5EB] bg-[#F2F2F7] px-3.5 py-1.5 text-xs font-medium text-[#1C1C1E] hover:bg-[#E5E5EA]"
                   >
                     Reveal Answer
                   </button>
@@ -413,26 +419,30 @@ export function TrackerTab({
         </div>
       </div>
 
-      {/* Private GitHub Backup & Streak Config */}
+      {/* Streak Goals & Local JSON Backup */}
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-2xl border border-slate-800 bg-[#121922] p-5">
-          <h3 className="mb-2 text-base font-bold text-white">Streak Goals</h3>
+        <div className="rounded-3xl bg-[#F2F2F7] p-6">
+          <h3 className="mb-3 text-base font-medium tracking-[-0.02em] text-[#1C1C1E]">
+            Streak Goals
+          </h3>
           <div className="space-y-3 text-xs">
-            <label className="flex items-center justify-between gap-4">
-              <span className="text-slate-300">Daily target study minutes</span>
+            <label className="flex items-center justify-between gap-4 rounded-2xl bg-white px-4 py-3 shadow-xs">
+              <span className="text-[#48484A]">Daily target study minutes</span>
               <input
                 type="number"
                 min={15}
                 max={480}
                 value={state.streakConfig.dailyGoalMinutes}
                 onChange={(e) =>
-                  onUpdateStreakConfig({ dailyGoalMinutes: Math.max(15, Number(e.target.value) || 60) })
+                  onUpdateStreakConfig({
+                    dailyGoalMinutes: Math.max(15, Number(e.target.value) || 60),
+                  })
                 }
-                className="w-24 rounded-lg border border-slate-700 bg-[#0d131b] px-2.5 py-1.5 font-mono text-slate-100"
+                className="w-24 rounded-full border border-[#E5E5EB] bg-[#F2F2F7] px-3 py-1.5 font-mono text-[#1C1C1E]"
               />
             </label>
-            <label className="flex items-center justify-between gap-4">
-              <span className="text-slate-300">Minimum minutes to keep streak</span>
+            <label className="flex items-center justify-between gap-4 rounded-2xl bg-white px-4 py-3 shadow-xs">
+              <span className="text-[#48484A]">Minimum minutes to keep streak</span>
               <input
                 type="number"
                 min={5}
@@ -443,41 +453,47 @@ export function TrackerTab({
                     minMinutesForStreak: Math.max(5, Number(e.target.value) || 15),
                   })
                 }
-                className="w-24 rounded-lg border border-slate-700 bg-[#0d131b] px-2.5 py-1.5 font-mono text-slate-100"
+                className="w-24 rounded-full border border-[#E5E5EB] bg-[#F2F2F7] px-3 py-1.5 font-mono text-[#1C1C1E]"
               />
             </label>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-[#121922] p-5">
-          <h3 className="mb-1 text-base font-bold text-white">Private GitHub Backup (JSON)</h3>
-          <p className="mb-3 text-xs text-slate-400">
-            Save exported JSON into{' '}
-            <code className="rounded bg-slate-900 px-1 font-mono text-slate-300">
-              backups/progress.json
-            </code>{' '}
-            and commit to your private GitHub repo. Zero cloud required.
+        <div className="rounded-3xl bg-[#1C1C1E] p-6 text-white">
+          <h3 className="mb-1 text-base font-medium tracking-[-0.02em] text-white">
+            Local JSON Backup
+          </h3>
+          <p className="mb-4 text-xs leading-relaxed text-white/70">
+            Zero cloud deployment. Progress lives in browser{' '}
+            <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-white">
+              localStorage
+            </code>
+            . Since the GitHub repo is public, keep exported personal backups safely outside git (already gitignored).
           </p>
           <div className="flex flex-wrap gap-2">
             <button
               onClick={onExport}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-teal-400"
+              className="blue-btn-shadow inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium"
             >
               <Download className="h-3.5 w-3.5" /> Export JSON
             </button>
             <button
               onClick={() => fileRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-[#0d131b] px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-teal-400"
+              className="white-btn-shadow inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium"
             >
               <Upload className="h-3.5 w-3.5" /> Import JSON
             </button>
             <button
               onClick={() => {
-                if (window.confirm('Reset ALL local progress, notes, flashcards, and streak history?')) {
+                if (
+                  window.confirm(
+                    'Reset ALL local progress, notes, flashcards, and streak history?'
+                  )
+                ) {
                   onReset();
                 }
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-500/20"
+              className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/20 px-4 py-2 text-xs font-medium text-rose-200 hover:bg-rose-500/30"
             >
               <RotateCcw className="h-3.5 w-3.5" /> Reset
             </button>
@@ -495,9 +511,9 @@ export function TrackerTab({
               e.target.value = '';
             }}
           />
-          {backupMsg && <p className="mt-2 text-xs text-emerald-300">{backupMsg}</p>}
+          {backupMsg && <p className="mt-3 text-xs text-emerald-300">{backupMsg}</p>}
           {state.lastExportedAt && (
-            <p className="mt-2 text-[11px] text-slate-500">
+            <p className="mt-2 text-[11px] text-white/45">
               Last exported: {new Date(state.lastExportedAt).toLocaleString()}
             </p>
           )}
