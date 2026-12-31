@@ -16,10 +16,18 @@ Every section, table, drill, question, course, and resource link was transcribed
 
 ## Quick Start (Local Only — No Cloud Deployment)
 
-### Option A — One-Click Windows Launcher
+### Option A — Zero-Server Standalone File (Recommended!)
+Just **double-click [`de-prep-hub.html`](./de-prep-hub.html)** — it opens directly in Chrome/Edge/Firefox with **no server, no terminal, and no internet required**. Bookmark it once and it works forever!
+
+To rebuild `de-prep-hub.html` after editing source code:
+```powershell
+npm run build:offline
+```
+
+### Option B — One-Click Windows Launcher (Localhost)
 Double-click **`start-prep.bat`** inside the repo folder. It installs dependencies (first run only), builds the local app, starts it at `http://127.0.0.1:4173`, and opens your browser.
 
-### Option B — Command Line
+### Option C — Command Line
 ```powershell
 git clone https://github.com/HariHara011/de-prep-hub.git
 cd de-prep-hub
